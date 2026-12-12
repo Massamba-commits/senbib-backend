@@ -9,8 +9,12 @@ async function bootstrap() {
   // Validation globale
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
-  // CORS pour le frontend
-  app.enableCors({ origin: 'http://localhost:5173' });
+  const frontendOrigin = process.env.FRONTEND_ORIGIN;
+  app.enableCors({
+    origin: frontendOrigin
+      ? [frontendOrigin, 'http://localhost:5173']
+      : 'http://localhost:5173',
+  });
 
   // Swagger
   const config = new DocumentBuilder()
@@ -23,8 +27,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(3000);
-  console.log('🚀 API running on http://localhost:3000');
-  console.log('📚 Swagger: http://localhost:3000/api/docs');
+  const port = Number(process.env.PORT ?? 3000);
+  await app.listen(port, '0.0.0.0');
+  console.log(`🚀 API running on port ${port}`);
+  console.log(`📚 Swagger: /api/docs (port ${port})`);
 }
 bootstrap();
